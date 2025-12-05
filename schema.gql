@@ -1,0 +1,85 @@
+type Query {
+  # Public
+  products: [Product!]!
+  product(id: Int!): Product
+  # Admin
+  users: [User!]!
+  user(id: Int!): User
+  cart(userId: Int!): Cart
+}
+
+type User {
+  id: Int!
+  name: String!
+  email: String!
+}
+
+type Product {
+  id: Int!
+  name: String!
+  description: String
+  price: Float!
+}
+
+type CartItem {
+  product: Product!
+  count: Int!
+}
+
+type Cart {
+  owner: User!
+  items: [CartItem!]!
+}
+
+type CartUpdateSuccess {
+  success: Boolean!
+  message: String!
+  updatedCart: Cart!
+}
+
+type CartUpdateError {
+  success: Boolean!
+  message: String!
+}
+
+union CartUpdateResponse = CartUpdateSuccess | CartUpdateError
+
+type UserUpdateSuccess {
+  success: Boolean!
+  message: String!
+  updatedUser: User!
+}
+
+type UserUpdateError {
+  success: Boolean!
+  message: String!
+}
+
+union UserUpdateResponse = UserUpdateSuccess | UserUpdateError
+
+type LoginSuccess {
+  success: Boolean!
+  message: String!
+  token: String!
+  user: User!
+}
+
+type LoginError {
+  success: Boolean!
+  message: String!
+}
+
+union LoginResponse = LoginSuccess | LoginError
+
+type Mutation {
+  login(email: String!, password: String!): LoginResponse
+  addToCart(userId: Int!, productId: Int!, count: Int! = 1): CartUpdateResponse
+  removeFromCart(
+    userId: Int!
+    productId: Int!
+    count: Int! = 1
+  ): CartUpdateResponse
+  clearCart(userId: Int!): CartUpdateResponse
+  changeUsername(userId: Int!, newUsername: String!): UserUpdateResponse
+  changeEmail(userId: Int!, newEmail: String!): UserUpdateResponse
+}
